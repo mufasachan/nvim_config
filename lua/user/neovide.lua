@@ -6,7 +6,7 @@ if vim.g.neovide then
   vim.keymap.set("n", "<C-F11>", _toggle_fullscreen)
 
   vim.g.neovide_cursor_vfx_mode = ""
-  vim.o.guifont = "GeistMono Nerd Font Mono:h18"
+  vim.o.guifont = "GeistMono Nerd Font Mono:h14"
   vim.g.neovide_opacity = 0.9
   vim.g.neovide_cursor_animation_length = 0
 
