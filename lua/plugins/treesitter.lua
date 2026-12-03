@@ -8,11 +8,11 @@ local excluded_hl     = {}
 local excluded_fold   = { "dart" }
 local excluded_indent = {}
 
-function M.config()
+function M.config(_, opts)
+  local treesitter = require "nvim-treesitter"
   vim.api.nvim_create_autocmd("FileType", {
     pattern = "*",
     callback = function(args)
-      local treesitter = require "nvim-treesitter"
       if vim.list_contains(treesitter.get_installed(), args.match) then
         if not vim.list_contains(excluded_hl, args.match) then
           vim.treesitter.start(args.buf, args.match)
@@ -29,6 +29,9 @@ function M.config()
       end
     end
   })
+
+  treesitter.setup(opts)
+  treesitter.install({ "python", "yaml", "nix", "toml", "json" })
 end
 
 return M

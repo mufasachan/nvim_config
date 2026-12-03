@@ -21,8 +21,9 @@ M.cmd = { "ConformInfo" }
 
 M.opts = {
   formatters_by_ft = {
-    python = { "ruff_organize_import", "ruff_format" },
+    python = { "ruff_organize_imports", "ruff_format" },
     typst = { "typstyle" },
+    yaml = { "prettier" },
   },
   format_on_save = function(bufnr)
     if vim.b[bufnr].disable_autoformat then

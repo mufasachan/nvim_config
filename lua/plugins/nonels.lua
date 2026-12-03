@@ -12,7 +12,12 @@ M.dependencies = {
 function M.config()
   local null_ls = require("null-ls")
   null_ls.setup {
-    sources = { null_ls.builtins.code_actions.refactoring }
+    sources = {
+      null_ls.builtins.code_actions.refactoring,
+      null_ls.builtins.diagnostics.mypy.with({
+        prefer_local = ".venv/bin", -- use the project's mypy (from `uv sync`)
+      }),
+    }
   }
 end
 
