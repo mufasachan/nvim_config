@@ -37,6 +37,7 @@ local function on_attach(bufnr)
   map("ro", api.fs.rename_sub, "Rename omit filename")
 end
 
+---@type nvim_tree.config
 M.opts = {
   filters = { dotfiles = true },
   on_attach = on_attach,
@@ -48,10 +49,8 @@ M.opts = {
 }
 
 function M.config(_, opts)
-  local api = require("nvim-tree.api")
   require("which-key").add {
-    { "<Leader>e", api.tree.toggle,                                      desc = "Explorer", silent = true, hidden = true },
-    { "<Leader>E", function() api.tree.toggle({ find_file = true }) end, desc = "Explorer", silent = true, hidden = true },
+    { "<Leader>e", function() require("nvim-tree.api").tree.toggle({ find_file = true }) end, desc = "Explorer", silent = true, hidden = true },
   }
 
   require("nvim-tree").setup(opts)
