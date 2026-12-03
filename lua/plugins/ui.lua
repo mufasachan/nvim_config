@@ -4,7 +4,7 @@ nvim_notify.opts = { background_colour = "#000000" }
 
 local noice = { "folke/noice.nvim" }
 noice.event = "VeryLazy"
-noice.dependencies = { nvim_notify }
+noice.dependencies = { nvim_notify, "MunifTanjim/nui.nvim" }
 noice.opts = {
   lsp = {
     -- override markdown rendering so that **cmp** and other plugins use **Treesitter**
