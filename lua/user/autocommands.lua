@@ -134,10 +134,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
   desc = "LSP keymaps",
   callback = function(event)
     wk.add({
-      { "<Enter>", peek_definition,                         buffer = event.buf },
-      { "gd",      "<CMD>Trouble lsp_definitions<CR>",      buffer = event.buf },
-      { "gD",      vim.lsp.buf.declaration,                 buffer = event.buf },
-      { "gt",      "<CMD>Trouble lsp_type_definitions<CR>", buffer = event.buf },
+      { "<Enter>", peek_definition,                    buffer = event.buf },
+      { "gd",      "<CMD>Trouble lsp_definitions<CR>", buffer = event.buf },
+      { "gD",      vim.lsp.buf.declaration,            buffer = event.buf },
     })
   end
 })
