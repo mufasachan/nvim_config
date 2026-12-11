@@ -1,8 +1,8 @@
-local M = { "saghen/blink.cmp" }
-M.dependencies = { "rcarriga/cmp-dap" }
+local cmp_plugin = { "saghen/blink.cmp" }
+cmp_plugin.dependencies = { "rcarriga/cmp-dap", "benborla/at-file.nvim" }
 
 -- use a release tag to download pre-built binaries
-M.version = "1.*"
+cmp_plugin.version = "1.*"
 
 -- source https://www.reddit.com/r/neovim/comments/1hneftb/get_completions_in_daprepl_buffer_with_blinkcmp/?show=original
 -- thanks
@@ -10,10 +10,9 @@ local function is_dap_buffer()
   return require("cmp_dap").is_dap_buffer()
 end
 
-
 ---@module 'blink.cmp'
 ---@type blink.cmp.Config
-M.opts = {
+cmp_plugin.opts = {
   enabled = function()
     return vim.bo.buftype ~= "prompt" or is_dap_buffer()
   end,
@@ -39,7 +38,7 @@ M.opts = {
   appearance = {
     -- 'mono' (default) for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
     -- Adjusts spacing to ensure icons are aligned
-    nerd_font_variant = "mono"
+    nerd_font_variant = "mono",
   },
 
   -- (Default) Only show the documentation popup when manually triggered
@@ -48,7 +47,7 @@ M.opts = {
   },
 
   snippets = {
-    preset = "luasnip"
+    preset = "luasnip",
   },
 
   sources = {
@@ -56,10 +55,20 @@ M.opts = {
       if is_dap_buffer() then
         return { "dap", "snippets", "buffer" }
       end
-      return { "lsp", "path", "snippets", "buffer" }
+      return { "lsp", "path", "snippets", "buffer", "at_file" }
     end,
     providers = {
       dap = { name = "dap", module = "blink.compat.source" },
+      at_file = {
+        name = "AtFile",
+        module = "at-file",
+        score_offset = 100,
+        opts = {
+          trigger = "@",
+          insert_format = "relative", -- "relative" | "absolute" | "prefixed"
+          root = "auto",              -- "auto" | "git" | "cwd" | fun(bufnr): string
+        },
+      },
     },
   },
   signature = { enabled = true },
@@ -70,7 +79,9 @@ M.opts = {
   -- See the fuzzy documentation for more information
   fuzzy = { implementation = "prefer_rust_with_warning" },
 }
-M.opts_extend = { "sources.default" }
+cmp_plugin.opts_extend = { "sources.default" }
 
 local M_blink_compat = { "saghen/blink.compat", version = "2.*", lazy = true, opts = {} }
-return { M, M_blink_compat }
+local atfile_plugin = { "benborla/at-file.nvim", lazy = true }
+
+return { cmp_plugin, M_blink_compat, atfile_plugin }
