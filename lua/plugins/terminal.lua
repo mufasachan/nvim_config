@@ -8,12 +8,6 @@ function M.init()
     { "<M-1>",     ":2ToggleTerm size=5 direction=horizontal<CR>" },
     { "<M-2>",     ":2ToggleTerm size=5 direction=float<CR>" },
     { "<Leader>T", "<CMD>TermNew direction=tab<CR>" },
-    { "<Leader>L", function()
-      vim.cmd('TermExec direction=tab name=lg cmd="lazygit"')
-      vim.defer_fn(function()
-        vim.cmd("startinsert!")
-      end, 50)
-    end, desc = "Lazygit" }
   }
 
   function _G.set_terminal_keymaps()
