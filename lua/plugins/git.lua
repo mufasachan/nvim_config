@@ -1,17 +1,15 @@
-return {
-  "kdheepak/lazygit.nvim",
+---@type LazySpec
+local M = {
+  "NeogitOrg/neogit",
   lazy = true,
-  cmd = {
-    "LazyGit",
-    "LazyGitConfig",
-    "LazyGitCurrentFile",
-    "LazyGitFilter",
-    "LazyGitFilterCurrentFile",
+  dependencies = {
+    "esmuellert/codediff.nvim",
+    "m00qek/baleia.nvim",
+    "ibhagwan/fzf-lua", -- optional
   },
-  dependencies = { "plenary" },
-  -- setting the keybinding for LazyGit with 'keys' is recommended in
-  -- order to load the plugin when the command is run for the first time
+  cmd = "Neogit",
   keys = {
-    { "<leader>L", "<cmd>LazyGit<cr>", desc = "LazyGit" }
+    { "<leader>L", "<cmd>Neogit<cr>", desc = "Show Neogit UI" }
   }
 }
+return M

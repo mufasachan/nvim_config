@@ -49,7 +49,6 @@ I will try to condense the **mess** of notebook setup on neovim using molten. He
 
 - `make`
 - `fd`: `fzf-lua` uses it
-- `lazygit`: The mapping `<Leader>L` is **for** lazygit.
 - For markdown (without code execution)
 - `quarto`: [see notebook section](#notebook-support-with-molten.nvim)
 - `jupytext`: `uv tool install jupytext`
