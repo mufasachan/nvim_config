@@ -55,10 +55,17 @@ cmp_plugin.opts = {
       if is_dap_buffer() then
         return { "dap", "snippets", "buffer" }
       end
-      return { "lsp", "path", "snippets", "buffer", "at_file" }
+      return { "lsp", "path", "snippets", "buffer", "lazydev", "at_file" }
+      -- return { "lsp", "path", "snippets", "buffer" }
     end,
     providers = {
       dap = { name = "dap", module = "blink.compat.source" },
+      lazydev = {
+        name = "LazyDev",
+        module = "lazydev.integrations.blink",
+        -- make lazydev completions top priority (see `:h blink.cmp`)
+        score_offset = 100,
+      },
       at_file = {
         name = "AtFile",
         module = "at-file",

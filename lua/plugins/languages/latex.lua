@@ -9,6 +9,7 @@ function vimtex.init()
 end
 
 local ltex_extra = { "barreiroleo/ltex_extra.nvim" }
+ltex_extra.ft = { "tex", "bib" }
 ltex_extra.opts = { path = ".ltex" }
 function ltex_extra.config(_, opts)
   opts = opts or {}

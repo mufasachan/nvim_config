@@ -5,7 +5,7 @@ M.branch              = "main"
 M.build               = ":TSUpdate"
 
 local excluded_hl     = {}
-local excluded_fold   = { "dart" }
+local excluded_fold   = {}
 local excluded_indent = {}
 
 function M.config(_, opts)
