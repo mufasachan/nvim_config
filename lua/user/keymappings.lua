@@ -101,5 +101,8 @@ wk.add {
   { "<Leader>vh",             "<CMD>Noice history<CR>", desc = "History",                                 silent = true },
   { "<Leader>vl",             "<CMD>Noice last<CR>",    desc = "Last",                                    silent = true },
   { "<Leader>vd",             "<CMD>Noice dismiss<CR>", desc = "Dismiss",                                 silent = true },
+  -- Terminal keys
+  { mode = "t",               lhs = "<C-h>",            rhs = [[<C-\><C-n><C-w>h]] },
+  { mode = "t",               lhs = "<C-l>",            rhs = [[<C-\><C-n><C-w>l]] },
 
 }

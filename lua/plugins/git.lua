@@ -9,7 +9,7 @@ local M = {
   },
   cmd = "Neogit",
   keys = {
-    { "<leader>L", "<cmd>Neogit<cr>", desc = "Show Neogit UI" }
+    { "<Leader>L", "<cmd>Neogit<cr>", desc = "Show Neogit UI" }
   }
 }
 return M
