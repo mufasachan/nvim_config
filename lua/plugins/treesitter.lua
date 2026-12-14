@@ -31,7 +31,7 @@ function M.config(_, opts)
   })
 
   treesitter.setup(opts)
-  treesitter.install({ "python", "yaml", "nix", "toml", "json" })
+  treesitter.install({ "gitcommit", "markdown", "python", "yaml", "nix", "toml", "json" })
 end
 
 return M
