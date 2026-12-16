@@ -36,11 +36,21 @@ M.config = function()
     { "<Leader>dj",      function() dap.goto_(nil) end,                                                    desc = "Jump to Cursor" },
     { "<Leader>dr",      dap.run_to_cursor,                                                                desc = "Run to Cursor" },
     { "<Leader>dR",      dap.restart,                                                                      desc = "Restart" },
-    { "<Leader>dt",      dap.terminate,                                                                    desc = "Terminate" },
+    {
+      "<Leader>dT",
+      function()
+        dap.terminate()
+        -- auto_toggle is "open" only (keeps console readable after a natural exit), so close on explicit terminate;
+        -- `true` also hides the console terminal window
+        require("dap-view").close(true)
+      end,
+      desc = "Terminate",
+    },
     { "<Leader>dl",      dap.run_last,                                                                     desc = "Run last" },
     { "<Leader>d<Up>",   dap.up,                                                                           desc = "Up" },
     { "<Leader>d<Down>", dap.down,                                                                         desc = "Down" },
     { "<Leader>dL",      "<CMD>e .vscode/launch.json<CR>",                                                 desc = "Open launch.json" },
+    { "<Leader>du",      group = "View" }, -- mappings live in dap-view.lua (lazy `keys` can't declare groups)
     { "<Leader>db",      group = "Breakpoints" },
     { "<Leader>dbb",     dap.toggle_breakpoint,                                                            desc = "Toggle Breakpoint" },
     { "<Leader>dbl",     function() dap.set_breakpoint(nil, nil, vim.fn.input("Log point message: ")) end, desc = "Set Logpoint" },
