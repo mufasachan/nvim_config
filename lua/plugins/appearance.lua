@@ -12,9 +12,9 @@ local rose_pine_opts = {
 
 -- test
 local opts_nightfox = {
-	options = {
-		transparent = true,
-	},
+  options = {
+    transparent = true,
+  },
 }
 
 return {

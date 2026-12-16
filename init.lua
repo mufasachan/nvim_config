@@ -1,6 +1,6 @@
 require("user.options")
 
-require("user.lazy") 
+require("user.lazy")
 
 require("user.ft")
 require("user.neovide")
@@ -15,4 +15,4 @@ require("user.keymappings")
 vim.cmd.colorscheme("rose-pine")
 vim.o.fillchars = "eob: "
 
-vim.lsp.enable({'basedpyright', 'nixd', 'lua_ls'})
+vim.lsp.enable({ "basedpyright", "nixd", "lua_ls" })
