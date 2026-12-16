@@ -43,6 +43,8 @@ local function set_lspkeymaps()
   mapmode("n", "<Leader>ts", "my_symbols", "Symbols")
   mapmode("n", "<Leader>td", "lsp_definitions", "Definition")
   mapmode("n", "<Leader>tr", "lsp_references", "References")
+  -- Override Neovim's default `grr` (vim.lsp.buf.references) with Trouble
+  mapmode("n", "grr", "lsp_references", "References (Trouble)")
   mapmode("n", "<Leader>ty", "todo", "Yaka")
   mapmode("n", "<Leader>tq", "qflist", "Quickfix")
   mapmode("n", "<Leader>tT", "lsp_type_definitions", "Type definition")
@@ -76,7 +78,7 @@ plugin.opts = {
     P = "toggle_preview",
     H = "fold_toggle",
     zM = "fold_close_all",
-    zR = "fold_close_all",
+    zR = "fold_open_all",
     tf = {
       action = function(view)
         view:filter({ kind = "Function" }, {
@@ -169,7 +171,7 @@ plugin.opts = {
             "Property",
             "Struct",
             "Trait",
-            "TypeDefiniton",
+            "TypeDefinition",
           },
         },
       },
