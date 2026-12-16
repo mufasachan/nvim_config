@@ -6,6 +6,8 @@ local M = {
   ---@type PartialClaudeCodeConfig
   opts = {
     terminal = { split_width_percentage = 0.45 },
+    -- Ctrl-G opens the prompt in this Neovim (flatten.nvim) and blocks until closed
+    env = { CLAUDE_FLATTEN_WAIT = "1" },
   },
   cmd = {
     "ClaudeCode",
