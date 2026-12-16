@@ -70,7 +70,6 @@ M.config = function(_, opts)
   require("which-key").add {
     { [[<C-\>]],         "<CMD>FzfLua global<CR>",                silent = true },
     { "<Leader>r",       "<CMD>FzfLua resume<CR>",                silent = true, desc = "Resume fzf" },
-    { "<Leader>?",       "<CMD>FzfLua oldfiles<CR>",              silent = true, desc = "Old files" },
     { "gf",              "<CMD>FzfLua files<CR>",                 silent = true },
     { "gp",              search_current_buffer_parent,            silent = true },
     { "gP",              search_current_buffer_parent_confirm,    silent = true },
@@ -84,6 +83,7 @@ M.config = function(_, opts)
     { "<Leader>pg",      "<CMD>FzfLua live_grep<CR>",             silent = true, desc = "Live GREP" },
     { "<Leader>pf",      "<CMD>FzfLua grep_curbuf<CR>",           silent = true, desc = "grep (current buffer)" },
     { "<Leader>pb",      "<CMD>FzfLua buffers<CR>",               silent = true, desc = "Buffers" },
+    { "<Leader>pr",      "<CMD>FzfLua oldfiles<CR>",              silent = true, desc = "Recent files" },
   }
   local config = require("fzf-lua.config")
   local actions = require("trouble.sources.fzf").actions
