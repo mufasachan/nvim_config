@@ -52,6 +52,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 return {
+  root_markers = {
+    "uv.lock", -- uv workspace root wins over member pyproject.toml files
+    { "pyrightconfig.json", "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile" },
+    ".git",
+  },
   settings = {
     basedpyright = {
       analysis = {
