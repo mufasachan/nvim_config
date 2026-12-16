@@ -3,6 +3,10 @@ local M = {
   "coder/claudecode.nvim",
   dependencies = { "folke/snacks.nvim" },
   config = true,
+  ---@type PartialClaudeCodeConfig
+  opts = {
+    terminal = { split_width_percentage = 0.45 },
+  },
   cmd = {
     "ClaudeCode",
     "ClaudeCodeFocus",
@@ -35,8 +39,13 @@ local M = {
       ft = { "NvimTree", "neo-tree", "oil", "minifiles", "netrw", "snacks_picker_list" },
     },
     -- Diff management
-    { "<leader>aa", "<cmd>ClaudeCodeDiffAccept<cr>", desc = "Accept diff" },
-    { "<leader>ad", "<cmd>ClaudeCodeDiffDeny<cr>",   desc = "Deny diff" },
+    { "<leader>aa", "<cmd>ClaudeCodeDiffAccept<cr>",        desc = "Accept diff" },
+    { "<leader>ad", "<cmd>ClaudeCodeDiffDeny<cr>",          desc = "Deny diff" },
+    -- Leave terminal mode first: wiping the terminal buffer while still in
+    -- terminal mode (a bare <cmd> tmap) segfaults Neovim 0.12.
+    { "<M-h>",      [[<C-\><C-n><cmd>ClaudeCode<cr>]],      mode = "t" },
+    { "<M-S-h>",    [[<C-\><C-n><C-w><C-w>]],               mode = "t" },
+    { "<M-q>",      [[<C-\><C-n><cmd>ClaudeCodeClose<cr>]], mode = "t",          desc = "Close claude from terminal", ft = "claudecode" },
   },
 }
 

@@ -8,6 +8,7 @@ local M = {
         { path = "${3rd}/luv/library", words = { "vim%.uv" } },
         { path = "lazy.nvim",          words = { "LazySpec" } },
         { path = "snacks.nvim",        words = { "snacks.Config" } },
+        { path = "claudecode.nvim",    words = { "PartialClaudeCodeConfig" } }
       }
     }
   },
