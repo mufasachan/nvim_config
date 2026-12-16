@@ -27,6 +27,8 @@ cmp_plugin.opts = {
   -- C-k: Toggle signature help (if signature.enabled = true)
   keymap = {
     preset = "enter",
+    -- the "enter" preset has no <C-y>; accept the selected (or first) item
+    ["<C-y>"] = { "select_and_accept", "fallback" },
     ["<C-u>"] = { "scroll_documentation_up", "fallback" },
     ["<C-d>"] = { "scroll_documentation_down", "fallback" },
     ["<C-n>"] = { "snippet_forward", "fallback_to_mappings" },
@@ -60,6 +62,17 @@ cmp_plugin.opts = {
     end,
     providers = {
       dap = { name = "dap", module = "blink.compat.source" },
+      buffer = {
+        opts = {
+          -- words from every loaded file buffer, not only the visible ones
+          -- (e.g. identifiers from code while writing a Claude prompt)
+          get_bufnrs = function()
+            return vim.tbl_filter(function(buf)
+              return vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == ""
+            end, vim.api.nvim_list_bufs())
+          end,
+        },
+      },
       lazydev = {
         name = "LazyDev",
         module = "lazydev.integrations.blink",
