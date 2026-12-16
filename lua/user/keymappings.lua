@@ -59,7 +59,7 @@ end
 wk.add {
   -- Common
   { "<Leader>q",              "<CMD>q<CR>",             desc = "Quit",                                    hidden = true },
-  { "<Leader>w",              "<CMD>w<CR>",             desc = "Save",                                    silent = true, hidden = true },
+  { "<Leader>w",              "<CMD>w<CR>",             desc = "Save",                                    silent = true,                 hidden = true },
   { "<Leader><C-S-d>",        "<CMD>enew<CR>",          desc = "Create draft",                            silent = true },
   -- Back to previous buffer
   { "<Leader>b",              "<CMD>b#<CR>",            desc = "Previous buffer" },
@@ -77,19 +77,19 @@ wk.add {
   -- better go/up
   { "<S-Up>",                 scroll_zz("up"),          silent = true },
   { "<S-Down>",               scroll_zz("down"),        silent = true },
-  { mode = "nx",              "j",                      "v:count == 0 ? 'gj' : 'j'",                      silent = true, expr = true },
-  { mode = "nx",              "k",                      "v:count == 0 ? 'gk' : 'k'",                      silent = true, expr = true },
+  { mode = "nx",              "j",                      "v:count == 0 ? 'gj' : 'j'",                      silent = true,                 expr = true },
+  { mode = "nx",              "k",                      "v:count == 0 ? 'gk' : 'k'",                      silent = true,                 expr = true },
   -- Split navigation
-  { "<C-h>",                  "<C-w>h",                 remap = true },
-  { "<C-j>",                  "<C-w>j",                 remap = true },
-  { "<C-k>",                  "<C-w>k",                 remap = true },
-  { "<C-l>",                  "<C-w>l",                 remap = true },
-  { "<C-Left>",               "<C-w>h",                 remap = true },
-  { "<C-Down>",               "<C-w>j",                 remap = true },
-  { "<C-Up>",                 "<C-w>k",                 remap = true },
-  { "<C-Right>",              "<C-w>l",                 remap = true },
-  { "<A-j>",                  "<CMD>m .+1<CR>==",       silent = true },
-  { "<A-k>",                  "<CMD>m .-2<CR>==",       silent = true },
+  -- { mode = { "n", "x" },      "<C-h>",                  "<C-w>h",                                         remap = true },
+  -- { mode = { "n", "x" },      "<C-j>",                  "<C-w>j",                                         remap = true },
+  -- { mode = { "n", "x" },      "<C-k>",                  "<C-w>k",                                         remap = true },
+  -- { mode = { "n", "x" },      "<C-l>",                  "<C-w>l",                                         remap = true },
+  { mode = { "n", "x" },      "<C-Left>",               "<C-w>h",                                         remap = true },
+  { mode = { "n", "x" },      "<C-Down>",               "<C-w>j",                                         remap = true },
+  { mode = { "n", "x" },      "<C-Up>",                 "<C-w>k",                                         remap = true },
+  { mode = { "n", "x" },      "<C-Right>",              "<C-w>l",                                         remap = true },
+  { mode = { "n", "x" },      "<A-j>",                  "<CMD>m .+1<CR>==",                               silent = true },
+  { mode = { "n", "x" },      "<A-k>",                  "<CMD>m .-2<CR>==",                               silent = true },
   -- Move lines
   { mode = "i",               "<A-j>",                  "<ESC><CMD>m .+1<CR>==",                          silent = true },
   { mode = "i",               "<A-k>",                  "<ESC><CMD>m .-2<CR>==",                          silent = true },
@@ -101,8 +101,8 @@ wk.add {
   { "<Leader>vh",             "<CMD>Noice history<CR>", desc = "History",                                 silent = true },
   { "<Leader>vl",             "<CMD>Noice last<CR>",    desc = "Last",                                    silent = true },
   { "<Leader>vd",             "<CMD>Noice dismiss<CR>", desc = "Dismiss",                                 silent = true },
-  -- Terminal keys
-  { mode = "t",               lhs = "<C-h>",            rhs = [[<C-\><C-n><C-w>h]] },
-  { mode = "t",               lhs = "<C-l>",            rhs = [[<C-\><C-n><C-w>l]] },
-
+  -- Terminal related
+  { mode = { "t", "n" },      lhs = "<M-t>",            rhs = require "snacks".terminal.toggle,           desc = "Terminal open" },
+  { mode = { "t", },          lhs = "<M-a>",            rhs = [[<C-\><C-n><C-w><C-w>]],                   desc = "Terminal focus toggle" }, -- does not close the terminal
+  -- { mode = "t",               lhs = "<C-q>",            rhs = [[<C-\><C-n>]] }, -- handy for claude-code scrollback
 }
