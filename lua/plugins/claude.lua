@@ -1,3 +1,18 @@
+-- Commands <leader>at cycles through; the first one is the default.
+-- claudecode.nvim reads terminal.defaults.terminal_cmd at every launch, so
+-- switching it only affects the next session started (not one already open).
+-- claudecode.nvim runs terminal_cmd directly (argv, no shell), so each entry
+-- must be an executable on PATH (c2 is one, from home-manager), not a shell function.
+local claude_cmds = { "claude", "c2" }
+local claude_cmd_idx = 1
+
+local function toggle_claude_cmd()
+  claude_cmd_idx = claude_cmd_idx % #claude_cmds + 1
+  local cmd = claude_cmds[claude_cmd_idx]
+  require("claudecode.terminal").defaults.terminal_cmd = cmd
+  vim.notify("Claude command: " .. cmd, vim.log.levels.INFO, { title = "claudecode" })
+end
+
 ---@type LazySpec
 local M = {
   "coder/claudecode.nvim",
@@ -5,6 +20,7 @@ local M = {
   config = true,
   ---@type PartialClaudeCodeConfig
   opts = {
+    terminal_cmd = claude_cmds[1],
     terminal = { split_width_percentage = 0.45 },
     -- Ctrl-G opens the prompt in this Neovim (flatten.nvim) and blocks until closed
     env = { CLAUDE_FLATTEN_WAIT = "1" },
@@ -32,8 +48,9 @@ local M = {
     { "<leader>ar", "<cmd>ClaudeCode --resume<cr>",   desc = "Resume Claude" },
     { "<leader>aC", "<cmd>ClaudeCode --continue<cr>", desc = "Continue Claude" },
     { "<leader>am", "<cmd>ClaudeCodeSelectModel<cr>", desc = "Select Claude model" },
+    { "<leader>at", toggle_claude_cmd,                desc = "Toggle Claude launch command" },
     { "<leader>ab", "<cmd>ClaudeCodeAdd %<cr>",       desc = "Add current buffer" },
-    { "<leader>as", "<cmd>ClaudeCodeSend<cr>",        mode = "v",                  desc = "Send to Claude" },
+    { "<leader>as", "<cmd>ClaudeCodeSend<cr>",        mode = "v",                           desc = "Send to Claude" },
     {
       "<leader>as",
       "<cmd>ClaudeCodeTreeAdd<cr>",
