@@ -3,24 +3,51 @@
 -- switching it only affects the next session started (not one already open).
 -- claudecode.nvim runs terminal_cmd directly (argv, no shell), so each entry
 -- must be an executable on PATH (c2 is one, from home-manager), not a shell function.
-local claude_cmds = { "claude", "c2" }
+-- config_dir: where its sessions live, for the session picker while no Claude
+-- runs (c2 = `claude-as 2`, i.e. CLAUDE_CONFIG_DIR=~/.config/claude-2).
+local claude_cmds = {
+  { cmd = "claude" }, -- inherits CLAUDE_CONFIG_DIR
+  { cmd = "c2", config_dir = vim.fs.joinpath(vim.env.XDG_CONFIG_HOME or "~/.config", "claude-2") },
+}
 local claude_cmd_idx = 1
 
 local function toggle_claude_cmd()
   claude_cmd_idx = claude_cmd_idx % #claude_cmds + 1
-  local cmd = claude_cmds[claude_cmd_idx]
+  local cmd = claude_cmds[claude_cmd_idx].cmd
   require("claudecode.terminal").defaults.terminal_cmd = cmd
   vim.notify("Claude command: " .. cmd, vim.log.levels.INFO, { title = "claudecode" })
+end
+
+-- Session switching without restarting Claude (lua/claude_send/sessions.lua):
+-- <leader>ap picks a session of this project and types `/resume <id>` into the
+-- running Claude; <leader>an types `/clear`. In visual mode both then send the
+-- selection to that session. With no Claude running they launch it.
+-- In the picker, <C-g> toggles between this project's sessions and all projects'
+-- (one of another project restarts Claude in that project's directory).
+local function pick_claude_session()
+  require("claude_send").sessions.pick({ config_dir = claude_cmds[claude_cmd_idx].config_dir })
+end
+
+local function new_claude_session()
+  require("claude_send").sessions.new_session()
+end
+
+-- send menu and pickers (lua/claude_send): see the keys below and :ClaudeSend
+local function send(fn)
+  return function() require("claude_send")[fn]() end
 end
 
 ---@type LazySpec
 local M = {
   "coder/claudecode.nvim",
   dependencies = { "folke/snacks.nvim" },
-  config = true,
+  config = function(_, opts)
+    require("claudecode").setup(opts)
+    require("claude_send").setup({ picker = "fzf", sink = "claudecode" })
+  end,
   ---@type PartialClaudeCodeConfig
   opts = {
-    terminal_cmd = claude_cmds[1],
+    terminal_cmd = claude_cmds[1].cmd,
     terminal = { split_width_percentage = 0.45 },
     -- Ctrl-G opens the prompt in this Neovim (flatten.nvim) and blocks until closed
     env = { CLAUDE_FLATTEN_WAIT = "1" },
@@ -40,6 +67,7 @@ local M = {
     "ClaudeCodeDiffAccept",
     "ClaudeCodeDiffDeny",
     "ClaudeCodeCloseAllDiffs",
+    "ClaudeSend",
   },
   keys = {
     { "<leader>a",  nil,                              desc = "AI/Claude Code" },
@@ -50,7 +78,16 @@ local M = {
     { "<leader>am", "<cmd>ClaudeCodeSelectModel<cr>", desc = "Select Claude model" },
     { "<leader>at", toggle_claude_cmd,                desc = "Toggle Claude launch command" },
     { "<leader>ab", "<cmd>ClaudeCodeAdd %<cr>",       desc = "Add current buffer" },
-    { "<leader>as", "<cmd>ClaudeCodeSend<cr>",        mode = "v",                           desc = "Send to Claude" },
+    -- send menu: cursor/selection, the buffer's functions, files…, prompts
+    { "<leader>as", send("menu"),                     mode = { "n", "v" },                  desc = "Send to Claude (menu)" },
+    { "<leader>aF", send("files"),                    desc = "Send files to Claude" },
+    -- the same while typing in Claude: lists what's in the window beside it, pastes at Claude's cursor
+    { "<M-s>",      [[<C-\><C-n><cmd>lua require("claude_send").menu()<cr>]], mode = "t", ft = "claudecode", desc = "Send to Claude (menu)" },
+    { "<leader>ap", pick_claude_session,              mode = { "n", "v" },                  desc = "Pick Claude session (send selection)" },
+    { "<leader>an", new_claude_session,               mode = { "n", "v" },                  desc = "New Claude session (send selection)" },
+    { "<leader>aS", new_claude_session,               mode = "v",                           desc = "Send to new Claude session" },
+    -- prompt templates with {this}, {function}, {diagnostics}... (lua/claude_send/context.lua)
+    { "<leader>ai", send("prompts"),                  mode = { "n", "v" },                  desc = "Claude prompt template" },
     {
       "<leader>as",
       "<cmd>ClaudeCodeTreeAdd<cr>",
