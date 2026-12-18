@@ -50,7 +50,11 @@ local M = {
     terminal_cmd = claude_cmds[1].cmd,
     terminal = { split_width_percentage = 0.45 },
     -- Ctrl-G opens the prompt in this Neovim (flatten.nvim) and blocks until closed
-    env = { CLAUDE_FLATTEN_WAIT = "1" },
+    -- TMUX/TERM_PROGRAM are inherited from the tmux Neovim runs in: Claude then
+    -- wraps its terminal queries (OSC 11 background color) in tmux DCS
+    -- passthrough, which Neovim's :terminal doesn't understand and prints as
+    -- `11;?`. Its real terminal is Neovim, so hide tmux from it.
+    env = { CLAUDE_FLATTEN_WAIT = "1", TMUX = "", TERM_PROGRAM = "" },
   },
   cmd = {
     "ClaudeCode",
