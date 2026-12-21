@@ -30,4 +30,4 @@ end, { desc = "Toggle light/dark background" })
 
 vim.o.fillchars = "eob: "
 
-vim.lsp.enable({ "basedpyright", "nixd", "lua_ls" })
+vim.lsp.enable({ "vtsls", "basedpyright", "nixd", "lua_ls" })
