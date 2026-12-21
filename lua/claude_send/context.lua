@@ -17,7 +17,7 @@ local M = {}
 ---@class claude_send.Context
 ---@field buf integer        the buffer the context is from
 ---@field win integer        its window
----@field from_term boolean  captured from the agent's terminal (buf is the window beside it)
+---@field from_term boolean  captured from the agent's terminal (buf is the window beside it, or in the last tab)
 ---@field cwd string         what @-mentions are relative to
 ---@field cursor integer[]   {1-based row, 0-based col}
 ---@field file string?       the buffer's file, when it is one
@@ -177,7 +177,8 @@ function M.render(template, ctx)
 end
 
 ---The window whose buffer is the context: the current one, unless it is a
----terminal (the agent's): then the previous window, or any with a file in this tab.
+---terminal (the agent's): then the previous window, or any with a file in this
+---tab, or in the tab we came from (the agent zoomed in a tab of its own).
 local function source_win()
   local cur = vim.api.nvim_get_current_win()
   local function normal(w)
@@ -186,8 +187,13 @@ local function source_win()
   if normal(cur) or vim.bo.buftype ~= "terminal" then return cur, false end
   local prev = vim.fn.win_getid(vim.fn.winnr("#"))
   if normal(prev) then return prev, true end
-  for _, w in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-    if normal(w) then return w, true end
+  local last_tab = vim.api.nvim_list_tabpages()[vim.fn.tabpagenr("#")] -- nil when none
+  for _, tab in ipairs({ vim.api.nvim_get_current_tabpage(), last_tab }) do
+    local tab_win = vim.api.nvim_tabpage_get_win(tab)
+    if normal(tab_win) then return tab_win, true end
+    for _, w in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
+      if normal(w) then return w, true end
+    end
   end
   return cur, true
 end

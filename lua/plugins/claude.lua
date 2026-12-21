@@ -32,6 +32,69 @@ local function new_claude_session()
   require("claude_send").sessions.new_session()
 end
 
+-- Zoom: move Claude to its own tab, and back to the side split.
+-- The split is closed because Neovim sizes a terminal for its widest window, so
+-- a split left open would be cut off. <C-PageUp>/<C-PageDown> change tabs.
+-- t:claude_zoom, in the zoom tab, is the tab it was zoomed from.
+
+---The tab Claude is zoomed in, or nil.
+local function claude_zoom_tab()
+  for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+    if vim.t[tab].claude_zoom then return tab end
+  end
+end
+
+---Close the zoom tab (Claude keeps running, hidden) and go back to the tab it
+---was zoomed from: a bare :tabclose would go to the next one.
+---@return boolean closed false when Claude isn't zoomed
+local function close_claude_zoom()
+  local tab = claude_zoom_tab()
+  if not tab then return false end
+  local origin = vim.t[tab].claude_zoom
+  if vim.api.nvim_tabpage_is_valid(origin) then
+    vim.api.nvim_set_current_tabpage(origin)
+  elseif #vim.api.nvim_list_tabpages() == 1 then
+    vim.cmd.tabnew() -- the last tab can't be closed
+  end
+  vim.cmd.tabclose(vim.api.nvim_tabpage_get_number(tab))
+  return true
+end
+
+local function toggle_claude_zoom()
+  if vim.t.claude_zoom then
+    close_claude_zoom()
+    vim.cmd.ClaudeCodeOpen()
+  elseif #vim.api.nvim_tabpage_list_wins(0) > 1 then
+    local split = vim.api.nvim_get_current_win()
+    local origin = vim.api.nvim_get_current_tabpage()
+    vim.cmd("tab split")
+    vim.t.claude_zoom = origin
+    vim.api.nvim_win_close(split, false)
+    vim.cmd.startinsert()
+  end
+end
+
+-- Show/hide Claude; zoomed, hiding it closes its tab. claudecode.nvim doesn't
+-- know the zoom window: its own toggle would add a split.
+local function toggle_claude()
+  if close_claude_zoom() then return end
+  -- Leave terminal mode first: wiping the terminal buffer while still in
+  -- terminal mode segfaults Neovim 0.12.
+  vim.api.nvim_feedkeys(vim.keycode([[<C-\><C-n><cmd>ClaudeCode<cr>]]), "n", false)
+end
+
+-- Focus Claude, or hide it when focused, like :ClaudeCodeFocus, which would
+-- also add a split when zoomed.
+local function focus_claude()
+  if vim.t.claude_zoom and vim.bo.filetype == "claudecode" then
+    close_claude_zoom()
+  elseif claude_zoom_tab() then
+    require("claude_send.sinks.claudecode").focus()
+  else
+    vim.cmd.ClaudeCodeFocus()
+  end
+end
+
 -- send menu and pickers (lua/claude_send): see the keys below and :ClaudeSend
 local function send(fn)
   return function() require("claude_send")[fn]() end
@@ -79,8 +142,8 @@ local M = {
   },
   keys = {
     { "<leader>a",  nil,                              desc = "AI/Claude Code" },
-    { "<leader>ac", "<cmd>ClaudeCode<cr>",            desc = "Toggle Claude" },
-    { "<leader>af", "<cmd>ClaudeCodeFocus<cr>",       desc = "Focus Claude" },
+    { "<leader>ac", toggle_claude,                    desc = "Toggle Claude" },
+    { "<leader>af", focus_claude,                     desc = "Focus Claude" },
     { "<leader>ar", "<cmd>ClaudeCode --resume<cr>",   desc = "Resume Claude" },
     { "<leader>aC", "<cmd>ClaudeCode --continue<cr>", desc = "Continue Claude" },
     { "<leader>am", "<cmd>ClaudeCodeSelectModel<cr>", desc = "Select Claude model" },
@@ -105,10 +168,8 @@ local M = {
     -- Diff management
     { "<leader>aa", "<cmd>ClaudeCodeDiffAccept<cr>",        desc = "Accept diff" },
     { "<leader>ad", "<cmd>ClaudeCodeDiffDeny<cr>",          desc = "Deny diff" },
-    -- Leave terminal mode first: wiping the terminal buffer while still in
-    -- terminal mode (a bare <cmd> tmap) segfaults Neovim 0.12.
-    { "<M-h>",      [[<C-\><C-n><cmd>ClaudeCode<cr>]],      mode = "t" },
-    { "<M-S-h>",    [[<C-\><C-n><C-w><C-w>]],               mode = "t" },
+    { "<M-h>",      toggle_claude,                          mode = "t",          desc = "Hide Claude (closes its zoom tab)" },
+    { "<C-]>",      toggle_claude_zoom,                     mode = { "n", "t" }, desc = "Zoom Claude in a tab",       ft = "claudecode" },
     { "<M-q>",      [[<C-\><C-n><cmd>ClaudeCodeClose<cr>]], mode = "t",          desc = "Close claude from terminal", ft = "claudecode" },
   },
 }

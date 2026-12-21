@@ -27,7 +27,7 @@ require("claude_send").setup({
 
 Write a sentence in Claude, press `<M-s>`, type part of a function name, `<CR>`: the mention is inserted, and you keep typing.
 
-The menu (`<leader>as`) lists, for the current buffer (or the window beside Claude's terminal):
+The menu (`<leader>as`) lists, for the current buffer (or the window beside Claude's terminal; the last tab's when Claude is alone in its tab):
 
 | Tag       | Items                                                                        |
 |-----------|------------------------------------------------------------------------------|

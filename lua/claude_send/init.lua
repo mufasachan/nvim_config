@@ -17,7 +17,8 @@
 --   send(text, opts?)    send text (launching the agent if needed)
 --   sessions.pick() / sessions.new_session()   switch Claude session (claudecode sink, Linux)
 --
--- Called from the agent's terminal, the context is the window beside it.
+-- Called from the agent's terminal, the context is the window beside it,
+-- or the last tab's when it is alone in its tab.
 -- In pickers: <CR> paste, <Tab> mark several, <C-s> paste and submit.
 --
 -- Layout: config, context (placeholders, mentions), symbols (LSP/treesitter),

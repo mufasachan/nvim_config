@@ -41,13 +41,33 @@ function M.paste(text, submit)
   return chan ~= nil and require("claude_send.sink").terminal_paste(chan, text, submit)
 end
 
+---A window showing Claude, in this tab if there is one, else in another; or nil.
+local function shown_win()
+  local buf = term().get_active_terminal_bufnr()
+  local other
+  for _, win in ipairs(buf and vim.fn.win_findbuf(buf) or {}) do
+    if not vim.api.nvim_win_get_config(win).hide then
+      if vim.api.nvim_win_get_tabpage(win) == vim.api.nvim_get_current_tabpage() then return win end
+      other = other or win
+    end
+  end
+  return other
+end
+
+---claudecode.nvim only knows the window it opened: with Claude moved to another
+---one (zoomed in a tab), its open() would show Claude a second time in a split.
 function M.focus()
-  term().open()
+  local win = shown_win()
+  if not win then return term().open() end
+  vim.api.nvim_set_current_win(win)
+  if term().defaults.auto_insert ~= false then vim.cmd.startinsert() end
 end
 
 ---Type a line (a slash command) into Claude and submit it.
 function M.type_line(line)
-  return term().send_to_terminal(line, { submit = true, focus = true })
+  local sent = term().send_to_terminal(line, { submit = true })
+  if sent then M.focus() end
+  return sent
 end
 
 function M.close()

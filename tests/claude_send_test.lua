@@ -238,6 +238,25 @@ test("from the agent's terminal: context of the window beside it; abort refocuse
   vim.cmd("bwipeout!")
 end)
 
+test("from the agent's terminal alone in its tab: context of the tab we came from", function()
+  -- an unrelated tab first, so that "the last tab" differs from "the first one"
+  vim.cmd("tabnew | 0tabmove | tabnext")
+  vim.api.nvim_win_set_cursor(0, { 10, 0 })
+  -- a sidebar focused last in that tab is skipped for the file beside it
+  for _, sidebar in ipairs({ false, true }) do
+    if sidebar then vim.cmd("vnew | setlocal buftype=nofile") end
+    vim.cmd("tabnew | terminal")
+    eq(1, #vim.api.nvim_tabpage_list_wins(0), "windows in the agent's tab")
+    local ctx = context.capture()
+    vim.cmd("bwipeout!")
+    eq(true, ctx.from_term)
+    eq(fixture, ctx.file)
+    eq(10, ctx.cursor[1])
+    if sidebar then vim.cmd("bwipeout!") end
+  end
+  vim.cmd("tabonly")
+end)
+
 test("send: launches the agent when not running, then pastes", function()
   sink.is_running = false
   local launched = sink.launched
