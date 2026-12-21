@@ -49,6 +49,10 @@ local M = {
   opts = {
     terminal_cmd = claude_cmds[1].cmd,
     terminal = { split_width_percentage = 0.45 },
+    -- No "In <file>" / "N lines selected" in Claude: context is sent explicitly
+    -- (lua/claude_send). Tracking also reported fzf-lua's picker terminal as the
+    -- current file ("In sh") after <M-s>. Diffs and diagnostics still go over the IDE link.
+    track_selection = false,
     -- Ctrl-G opens the prompt in this Neovim (flatten.nvim) and blocks until closed
     -- TMUX/TERM_PROGRAM are inherited from the tmux Neovim runs in: Claude then
     -- wraps its terminal queries (OSC 11 background color) in tmux DCS
