@@ -14,9 +14,20 @@ M.opts = {
   words = { enabled = true },
 }
 
+-- Registered with treesitter-textobjects' repeatable_move so `;`/`,` repeat it
+-- (`;` = next reference, `,` = previous, like after `f`).
+local function words_jump(forward)
+  return function()
+    local rm = require("nvim-treesitter-textobjects.repeatable_move")
+    rm.make_repeatable_move(function(opts)
+      Snacks.words.jump(opts.forward and vim.v.count1 or -vim.v.count1)
+    end)({ forward = forward })
+  end
+end
+
 M.keys = {
-  { "]]", function() Snacks.words.jump(vim.v.count1) end,  desc = "Next reference" },
-  { "[[", function() Snacks.words.jump(-vim.v.count1) end, desc = "Prev reference" },
+  { "]]", words_jump(true),  desc = "Next reference" },
+  { "[[", words_jump(false), desc = "Prev reference" },
 }
 
 return M
