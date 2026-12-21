@@ -2,6 +2,15 @@
 
 My personal neovim configuration.
 
+> [!NOTE]
+> I start pairing with agents to push a lot of code on this repo. That is not 100% meat shit code, now the robot helps too.
+
+> [!NOTE]
+> I plan the several things:
+> - Move to [`claude_send`](./lua/claude_send) in a dedicated
+> - Clean the repo: jupytext, image.nvim etc... 
+> - Move the deps of the workflow (and maybe the whole repo) in a flake.
+
 ### Actually readme
 
 The configuration is highly customized and have some assumptions on how to use neovim and what binaries should be accessible. This section aims to document this.
