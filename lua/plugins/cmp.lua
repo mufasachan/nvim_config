@@ -87,6 +87,12 @@ cmp_plugin.opts = {
           trigger = "@",
           insert_format = "relative", -- "relative" | "absolute" | "prefixed"
           root = "auto",              -- "auto" | "git" | "cwd" | fun(bufnr): string
+          -- the built-in enumerator lists files only; this one adds folders (shown with a trailing "/")
+          enumerator = function(root)
+            return vim.fn.systemlist({
+              "fd", "--type", "f", "--type", "d", "--hidden", "--exclude", ".git", "--color", "never", ".", root,
+            })
+          end,
         },
       },
     },
