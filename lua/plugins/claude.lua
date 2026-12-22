@@ -116,12 +116,17 @@ local M = {
     -- (lua/claude_send). Tracking also reported fzf-lua's picker terminal as the
     -- current file ("In sh") after <M-s>. Diffs and diagnostics still go over the IDE link.
     track_selection = false,
-    -- Ctrl-G opens the prompt in this Neovim (flatten.nvim) and blocks until closed
     -- TMUX/TERM_PROGRAM are inherited from the tmux Neovim runs in: Claude then
     -- wraps its terminal queries (OSC 11 background color) in tmux DCS
     -- passthrough, which Neovim's :terminal doesn't understand and prints as
     -- `11;?`. Its real terminal is Neovim, so hide tmux from it.
-    env = { CLAUDE_FLATTEN_WAIT = "1", TMUX = "", TERM_PROGRAM = "" },
+    -- VISUAL: Ctrl-G edits the prompt in a nested Neovim running only mini.lua
+    -- (--clean: otherwise this config's plugin/ and ftplugin/ would still load).
+    env = {
+      TMUX = "",
+      TERM_PROGRAM = "",
+      VISUAL = "nvim --clean -u " .. vim.fs.joinpath(vim.fn.stdpath("config"), "mini.lua"),
+    },
   },
   cmd = {
     "ClaudeCode",
